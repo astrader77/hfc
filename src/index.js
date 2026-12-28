@@ -6,7 +6,19 @@ import dotenv from 'dotenv';
 import {Customer,Product,Sale,Purchase} from './models.js';
 dotenv.config();
 const app=express();
-app.use(cors({origin:process.env.CLIENT_URL||true}));
+const allowedOrigins = [
+  'https://hfc.astrader.site',
+  'http://localhost:5173',
+  ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map((s) => s.trim()) : []),
+];
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+      return cb(null, true);
+    },
+  })
+);
 app.use(express.json({limit:'1mb'})); app.use(morgan('dev'));
 const asyncHandler=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
 const cleanInvoice=(body)=>{
